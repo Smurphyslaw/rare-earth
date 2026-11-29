@@ -242,7 +242,6 @@ dialog#help::backdrop{background:rgba(4,9,22,.78)}
 .credit a{color:var(--paper)}
 .credit b{color:var(--paper);font-stretch:125%;font-weight:900;letter-spacing:.04em}
 @media (max-width:520px){
-  .stage[data-size="play"]{width:0;height:0;margin:0;overflow:hidden}
   .stage[data-size="md"]{width:min(250px,66vw,34svh)}
   .stage[data-size="lg"]{width:min(280px,72vw,36svh)}
   #stage-hint{font-size:12px;margin-top:2px}
@@ -665,22 +664,10 @@ html,body{overflow-x:clip}
 .arch-row .sqrow,.arch-row .arch-new{justify-self:end}
 .sqrow i{box-sizing:border-box}
 
-/* phones: the play globe beside the question (29 Nov); a tap opens it big over the page */
-.play-top{display:flex;align-items:center;gap:12px}
-.play-head{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
-.play-head .row-between{flex-direction:column;align-items:flex-start;gap:8px}
-.play-head .eyebrow{white-space:nowrap}
-.play-head .prompt{font-size:clamp(22px,6.3vw,28px)}
-.play-globe{position:relative;flex:none;width:clamp(88px,26vw,112px);cursor:pointer}
-.play-globe>.stage[data-size],.globe-sheet .stage[data-size]{width:100%;height:auto;margin:0;overflow:visible}
-.play-globe>.stage .zoom{display:none}
-.globe-sheet{position:fixed;inset:0;z-index:50;background:rgba(4,9,22,.86);display:grid;place-items:center;padding:16px;animation:gs-in .2s ease-out}
-.globe-sheet-in{width:min(100%,62svh,440px);display:flex;flex-direction:column;gap:14px}
-.globe-sheet .stage .zoom{display:flex}
-.globe-cap{margin:0;text-align:center;font-size:14px;font-weight:700;color:var(--paper)}
-body.globe-open{overflow:hidden}
-@keyframes gs-in{from{opacity:0}}
-
+/* phones (29 Nov): the full-size globe sits in the card under the hint buttons, zoom buttons included */
+.play-globe{margin:10px 0 4px;display:flex;justify-content:center}
+.play-globe>.stage[data-size]{width:min(310px,100%,40svh);height:auto;margin:0;overflow:visible}
+.play-globe>.stage .zoom{display:flex}
 /* visa record: every day, newest first; about five rows show, the rest scroll (29 Nov) */
 .pp-sheet-days{display:flex;flex-direction:column;gap:5px;border-top:1px solid var(--pp-rule);padding-top:8px}
 .pp-sheet-days>small{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--pp-muted)}
@@ -689,6 +676,7 @@ body.globe-open{overflow:hidden}
 .pp-sheet-days .pp-sheet-list li>span:first-child{white-space:nowrap;color:var(--pp-muted)}
 .pp-sheet-days .pp-sheet-list li>span:first-child b{color:var(--pp-ink);margin-right:2px}
 .pp-sheet-days .pp-sheet-list{scrollbar-width:thin;scrollbar-color:rgba(21,40,73,.35) transparent}
+@media (max-width:520px){#stage-hint.stage-hint{font-size:14px;font-weight:700;color:var(--paper);margin:4px 18px 0;text-wrap:balance}}
 </style>
 </head>
 <body>
@@ -1375,7 +1363,7 @@ const answers=()=>S.practice?S.prac:S.daily.answers;
 const scoreOf=(set,A=answers())=>set.reduce((s,pid)=>s+(A[pid]?.pts||0),0);
 const app=$("app");
 let tourTimer=0,cdTimer=0;
-function setScreen(name,...nodes){document.body.classList.remove("typing");{const st=$("stage");if(st.parentElement!==app.parentElement)$("stage-hint").before(st);document.querySelector(".globe-sheet")?.remove();document.body.classList.remove("globe-open");}S.screen=name;S.epoch++;GL.zoomTo=1;GL.autoSpin=false;stopTimer();clearInterval(tourTimer);clearInterval(cdTimer);S.boardEl=null;$("tip").hidden=true;
+function setScreen(name,...nodes){document.body.classList.remove("typing");{const st=$("stage");if(st.parentElement!==app.parentElement)$("stage-hint").before(st);}S.screen=name;S.epoch++;GL.zoomTo=1;GL.autoSpin=false;stopTimer();clearInterval(tourTimer);clearInterval(cdTimer);S.boardEl=null;$("tip").hidden=true;
   GL.pins=[];GL.hl=null;GL.hover=null;GL.info=null;GL.onPick=null;delete $("stage").dataset.pp;GL.labelIds=null;GL.seaHi=null;app.replaceChildren(...nodes);renderHud();window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));}
 function renderHud(){
   $("hud-day").textContent=S.archive?`No. ${S.archive}`:S.practice?"Practice round":`No. ${PNUM}`;
@@ -1706,7 +1694,7 @@ const MAXZ=()=>innerWidth<=520?1.9:1.5;
 // one country: zoom by its size, so a small one (Lebanon, Bahrain) fills more than a speck; the view is never narrower than about 35 degrees
 const zoomForOne=id=>{const fs_=(typeof shapeOf==="function"?shapeOf(id):GL.byId.get(id))||[];if(!fs_.length)return MAXZ();const b=d3.geoBounds({type:"FeatureCollection",features:fs_});
   let w=b[1][0]-b[0][0];if(w<0)w+=360;const ext=Math.max(w,b[1][1]-b[0][1]),span=Math.max(35,ext*5)*Math.PI/180;return Math.max(MAXZ(),Math.min(3.4,1/Math.sin(span/2)));};
-const zoomForSet=ids=>{const pts=ids.map(id=>GL.cent[id]).filter(Boolean);if(pts.length<2)return ids.length===1?zoomForOne(ids[0]):MAXZ();const c=d3.geoCentroid({type:"MultiPoint",coordinates:pts});const spread=Math.max(...pts.map(p=>d3.geoDistance(p,c)))*180/Math.PI;return Math.max(1,Math.min(MAXZ(),38/Math.max(1,spread)));};
+const zoomForSet=(ids,cap)=>{const pts=ids.map(id=>GL.cent[id]).filter(Boolean);if(pts.length<2)return ids.length===1?zoomForOne(ids[0]):MAXZ();const c=d3.geoCentroid({type:"MultiPoint",coordinates:pts});const spread=Math.max(...pts.map(p=>d3.geoDistance(p,c)))*180/Math.PI;return Math.max(1,Math.min(cap||MAXZ(),38/Math.max(1,spread)));};
 const linesOf=(q,upTo)=>q.clues.slice(0,upTo+1).map(c=>c.rule.field).filter(f=>f==="equator"||f==="tropicCancer"||f==="tropicCapricorn");
 
 /* lines and lakes drawn on the globe */
@@ -1738,7 +1726,9 @@ function layoutRail(wrap,fills){
 const setFill=(wrap,i,f)=>{const p=wrap.fills&&wrap.fills[i];if(p)p.style.strokeDasharray=(f>0?f:.001)+" 1.1";};
 addEventListener("resize",()=>document.querySelectorAll(".ladder-wrap").forEach(w=>layoutRail(w)));
 // a window widened past phone size mid-question: the globe goes back to its own column
-addEventListener("resize",()=>{const st=$("stage");if(innerWidth>520&&st.closest(".play-globe,.globe-sheet")){document.querySelector(".globe-sheet")?.remove();document.body.classList.remove("globe-open");$("stage-hint").before(st);}});
+addEventListener("resize",()=>{const st=$("stage");if(innerWidth>520&&st.closest(".play-globe"))$("stage-hint").before(st);});
+// a window widened past phone size mid-question: the globe goes back to its own column
+
 if(document.fonts)document.fonts.ready.then(()=>document.querySelectorAll(".ladder-wrap").forEach(w=>layoutRail(w)));
 const snug=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function markRung(rung){rung.querySelector(".badge").classList.add("ink-press");rung.querySelector(".number").classList.add("ink-press");}
@@ -1748,7 +1738,7 @@ function nextFrame(cb){let fired=false;const f=()=>{if(fired)return;fired=true;c
 $("help").querySelector(".help-steps").replaceChildren(
   h("li",null,"Five questions a day. Each one is a ladder of clues, and every clue narrows the one before."),
   h("li",null,"Name one country. It climbs as far as it fits. Example: Brazil fits \"in South America\" (100) but not \"landlocked\", so it stops there. Paraguay keeps climbing."),
-  h("li",null,"Stuck? Hints help, but they make that question worth less. Gold and a postcard allow one hint at most."));
+  h("li",null,"Stuck? Hint 1 turns the globe to the answer's part of the world, often with a clue. Hint 2 lights up six countries on the globe: one is the top answer. Hint 3 gives its first letter. Each hint lowers only the top step's points, and gold and a postcard allow one hint at most."));
 $("help").querySelector(".help-steps").after(h("button",{class:"btn wide help-play",onclick:()=>{closeHelp();const s=$("start");if(s)s.click();}},"Play today's puzzle"));
 {const pn=[...$("help").querySelectorAll(".section-h")].find(e=>/Streaks, passport/.test(e.textContent));if(pn){const note=pn.nextElementSibling;note.after(h("p",{class:"help-note"},"Want a warm-up? A practice round mixes five ladders from past days. It doesn't count toward your streak or passport."),h("button",{class:"btn ghost help-practice",onclick:()=>{closeHelp();if(PNUM>1)startPractice();}},"Play a practice round"));}}
 $("help-tiers").replaceChildren(...[["Four-clue ladders",[100,250,500,1000],[1,2,4,5]],["Three-clue ladders",[250,500,1000],[2,4,5]]].map(([lab,pts,ts])=>
@@ -1791,23 +1781,16 @@ renderPlay=function(){
     if(hintsUsed>=1){GL.spin=false;if(nudge&&nudge.sea)GL.seaHi=nudge.sea;const c=GL.cent[target];if(fly&&c&&hintsUsed===1)camera(c,1000,Math.min(MAXZ(),1.8));}
     if(hintsUsed>=2){GL.colorOf=x=>shortlist.includes(x)?COL.paper:null;GL.labelIds=shortlist.slice();
       GL.info=x=>shortlist.includes(x)?{text:"Tap to pick"}:null;
-      GL.onPick=x=>{if(PHONE&&!sheet.isConnected)return true;if(!shortlist.includes(x))return false;pick(x);return true;};
-      if(fly)camera(centerOf(shortlist),900,zoomForSet(shortlist));}}
-  // phones (owner, 29 Nov): the globe sits beside the question instead of being hidden. A tap opens it big over the page;
-  // with the second hint, tapping a lit country there picks it and closes the big view
+      GL.onPick=x=>{if(!shortlist.includes(x))return false;pick(x);if(PHONE)requestAnimationFrame(()=>input.closest(".answer-row").scrollIntoView({block:"nearest",behavior:reduceMotion?"auto":"smooth"}));return true;};
+      if(fly)camera(centerOf(shortlist),900,zoomForSet(shortlist,3));}}
+  // phones (owner, 29 Nov): the full-size globe sits in the card, right under the hint buttons. A hint that moves it scrolls
+  // just far enough to put the answer box at the top, so the box, the hint and the globe are all on screen at once: no going up and down
   const PHONE=innerWidth<=520,globeSlot=h("div",{class:"play-globe"});
-  const growBtn=h("button",{type:"button",class:"btn wide globe-done",onclick:()=>growGlobe(false)},"Back to the question");
-  const sheet=h("div",{class:"globe-sheet",role:"dialog","aria-label":"Globe",onclick:e=>{if(e.target===sheet)growGlobe(false);}},h("div",{class:"globe-sheet-in"},h("p",{class:"globe-cap"}),growBtn));
-  // any tap on the small globe (not a drag) opens the big one; picking only happens there
-  const smallPick=()=>true;let gx=null;
-  globeSlot.addEventListener("pointerdown",e=>{gx=[e.clientX,e.clientY];});
-  globeSlot.addEventListener("pointerup",e=>{if(gx&&!sheet.isConnected&&Math.hypot(e.clientX-gx[0],e.clientY-gx[1])<8)growGlobe(true);gx=null;});
-  function growGlobe(on){const st=$("stage"),open=sheet.isConnected;if(on===open)return;
-    if(on){sheet.querySelector(".globe-cap").textContent=hintsUsed>=2?"Tap a lit country to pick it.":"Drag to spin. Pinch to zoom.";document.body.append(sheet);sheet.firstChild.prepend(st);document.body.classList.add("globe-open");if(hintsUsed<2)GL.onPick=null;}
-    else{globeSlot.prepend(st);sheet.remove();document.body.classList.remove("globe-open");if(hintsUsed<2)GL.onPick=smallPick;}}
+  function showGlobeHint(){if(!PHONE||hintsUsed>2)return;requestAnimationFrame(()=>{const r=input.closest(".answer-row").getBoundingClientRect();
+    window.scrollTo({top:Math.max(0,r.top+window.scrollY-12),behavior:reduceMotion?"auto":"smooth"});});}
   let hintsUsed=S.practice?0:((S.daily.hints||{})[q.id]||0);
   const hintBtn=h("button",{type:"button",class:"btn ghost small",id:"hint",onclick:()=>{if(hintsUsed>=PLAN.length)return;hintsUsed++;
-    if(!S.practice){(S.daily.hints??={})[q.id]=hintsUsed;saveLocal();}sfx.lock();drawHints();globeHints(true);if(!TOUCH)input.focus({preventScroll:true});}});
+    if(!S.practice){(S.daily.hints??={})[q.id]=hintsUsed;saveLocal();}sfx.lock();try{localStorage.setItem("rare-earth:hinted","1")}catch(e){}drawHints();globeHints(true);showGlobeHint();if(!TOUCH)input.focus({preventScroll:true});}});
   const worth=(pts,n)=>Math.round(pts*(1-HC[n])/10)*10;
   // the ladder itself shows what each step is now worth; the button shows what the top would drop to
   function repriceRungs(){document.querySelectorAll(".card .ladder .rung").forEach((rg,j)=>{const num=rg.querySelector(".number"),top=j===q.clues.length-1,v=top?worth(q.clues[j].points,hintsUsed):q.clues[j].points;
@@ -1820,7 +1803,7 @@ renderPlay=function(){
   const drawSugg=()=>{list.replaceChildren(...sugg.map((s,i)=>h("li",null,h("button",{type:"button",role:"option","aria-selected":String(i===hl),onmousedown:e=>e.preventDefault(),onclick:()=>pick(s.id)},h("span",null,C[s.id].name),s.via?h("small",null,s.via):null))));list.hidden=!sugg.length;const on=list.querySelector("[aria-selected=true]");if(on&&hl)on.scrollIntoView({block:"nearest"});else list.scrollTop=0;};
   const lockBtn=h("button",{type:"button",class:"btn lock-btn",disabled:true,onclick:()=>lockIn()},"Lock in");
   const passBtn=h("button",{type:"button",class:"btn ghost small pass-btn",onclick:()=>submit(null,false)},"Pass");
-  const pick=id=>{if(PHONE)growGlobe(false);input.value=C[id].name;sugg=[];drawSugg();err.textContent="";lockBtn.disabled=false;lockBtn.classList.add("ready");if(!TOUCH)input.focus({preventScroll:true});};
+  const pick=id=>{input.value=C[id].name;sugg=[];drawSugg();err.textContent="";lockBtn.disabled=false;lockBtn.classList.add("ready");if(!TOUCH)input.focus({preventScroll:true});};
   const lockIn=()=>{if(norm(input.value)==="murph"){murphTip(q,err,input);sugg=[];drawSugg();return;}const exact=LOOKUP.get(norm(input.value));
     if(exact)submit(exact);else if(sugg.length&&norm(input.value).length>=2)pick(sugg[hl].id);
     else if(input.value.trim())err.textContent=territoryNote(input.value)||"That doesn't match a country. Check the spelling or pick one from the list.";};
@@ -1833,16 +1816,16 @@ renderPlay=function(){
   });
   const wrap=ladderList(q);
   setScreen("play",h("div",{class:"card enter"},
-    ...(()=>{const top=h("div",{class:"row-between"},h("span",{class:"eyebrow"},`${modeTag()}Question ${S.i+1} of ${S.set.length}`+(PHONE?"":` · ${q.clues.length} steps`)),pips(S.set,S.i)),pr=h("h2",{class:"prompt"},"Name a country that…");
-      return PHONE?[h("div",{class:"play-top"},h("div",{class:"play-head"},top,pr),globeSlot)]:[top,pr];})(),
+    ...(()=>{const top=h("div",{class:"row-between"},h("span",{class:"eyebrow"},`${modeTag()}Question ${S.i+1} of ${S.set.length} · ${q.clues.length} steps`),pips(S.set,S.i)),pr=h("h2",{class:"prompt"},"Name a country that…");
+      return [top,pr];})(),
     wrap,
     h("div",{class:"timer"},track,secs),
     h("div",{class:"answer-row"},h("div",{class:"field"},input,list),lockBtn),err,
-    h("div",{class:"hint-row"},h("p",{class:"hint"},"Pick a country, then lock it in."),h("div",{class:"hint-btns"},passBtn,hintBtn)),
-    hintList,hintMax));
+    h("div",{class:"hint-row"},h("p",{class:"hint"},localStorage.getItem("rare-earth:hinted")?"Pick a country, then lock it in.":"Pick a country, then lock it in. Stuck? A hint turns the globe toward the answer."),h("div",{class:"hint-btns"},passBtn,hintBtn)),
+    PHONE?globeSlot:null,hintList,hintMax));
   layoutRail(wrap);
   setStage("play",false);GL.dim=1;GL.spin=true;GL.speed=.014;GL.colorOf=()=>null;
-  if(PHONE){globeSlot.append($("stage"));GL.onPick=smallPick;}
+  if(PHONE)globeSlot.append($("stage"));
   if(hintsUsed)globeHints(true);
   if(!TOUCH)input.focus({preventScroll:true});
   input.addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement!==input)document.body.classList.remove("typing")},150));
