@@ -254,6 +254,24 @@ dialog#help::backdrop{background:rgba(4,9,22,.78)}
   #hud-day{display:none}
 }
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+/* colour-blind marks (option): orange moves off gold, and every score square splits into four bars filled by step */
+html.cb{--t4:#F05A24}
+html.cb .sqrow i,html.cb .row .sq,html.cb .brow .sqs i{background:linear-gradient(90deg,var(--tc) 0 calc(var(--rf,0)*25%),color-mix(in srgb,var(--tc) 30%,transparent) 0);
+  -webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(25% - 1px),transparent 0 25%);mask:repeating-linear-gradient(90deg,#000 0 calc(25% - 1px),transparent 0 25%);border-radius:1px}
+html.cb .sqrow i{width:19px}
+/* suggestions scroll: a part-shown last row hints there are more (6.5 rows on desktop, 4.5 on phones above the keyboard) */
+.sugg{max-height:calc(41px * 6.5 + 8px);overflow-y:auto;overscroll-behavior:contain;flex-direction:column;flex-wrap:nowrap}
+.sugg li{flex:none}
+@media (pointer:coarse){.sugg{max-height:calc(41px * 4.5 + 8px)}}
+/* home (29 Nov): the day's five squares sit on the right of the score, bigger and spaced, instead of crammed under it */
+.today>div:first-child{flex:1 1 100%;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:16px}
+.today>div:first-child>.eyebrow{grid-column:1/-1}
+.today .sqrow{gap:6px}
+.today .sqrow i{width:17px;height:17px;border-radius:3px}
+html.cb .today .sqrow i{width:21px;border-radius:1px}
+.cb-row{display:flex;gap:12px;align-items:flex-start;cursor:pointer;margin:2px 0 6px}
+.cb-row input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--t5);flex:none}
+.cb-row span{display:flex;flex-direction:column;gap:2px;font-size:15px}.cb-row small{color:var(--muted);font-size:13.5px;line-height:1.4}
 </style>
 <style>
 /* Ladder edition: stamped point numbers, an SVG rail that fills step to step, stamp slam, desktop side-by-side. */
@@ -589,6 +607,58 @@ html,body{overflow-x:clip}
 .pc-stampbox .pc-post{width:44%;top:0;right:0;transform:rotate(2.5deg)}
 .pc-stampbox .pc-mark{width:54%;top:12%;right:30%;opacity:.82;transform:rotate(-8deg);mix-blend-mode:multiply}
 .pc-front .pc-post{width:16%}
+/* progress on a country (29 Nov preview): four pips for the best step, and a record card when you tap a visa */
+.pp-pips{display:inline-flex;gap:3px;vertical-align:middle}
+.pp-pips i{width:9px;height:9px;border:1.5px solid currentColor;border-radius:2px;opacity:.45}
+.pp-pips i.on{background:var(--pc,currentColor);border-color:var(--pc,currentColor);opacity:1}
+.pp-booklet{position:relative}
+.pp-sheet{position:absolute;left:18px;right:8px;bottom:8px;z-index:5;background:#FBF7EE;color:var(--pp-ink);border:1.5px solid var(--pp-ink);border-radius:8px;box-shadow:3px 4px 0 rgba(0,0,0,.25);padding:12px 14px;display:flex;flex-direction:column;gap:8px;max-height:70%;overflow:auto}
+.pp-sheet-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pp-sheet-h b{font-size:17px;font-weight:900;font-stretch:112%}
+.pp-sheet-x{background:none;border:0;font:inherit;font-size:22px;line-height:1;color:var(--pp-muted);cursor:pointer;padding:2px 6px}
+.pp-sheet-best{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px}
+.pp-sheet-best .pp-pips i{border-color:var(--pp-ink)}
+.pp-sheet p{margin:0;font-size:13.5px;line-height:1.4;color:var(--pp-muted)}
+.pp-sheet-next{color:var(--pp-ink)!important;font-weight:650}
+.pp-sheet-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.pp-sheet-list li{display:grid;grid-template-columns:4.2em auto 1fr;gap:10px;align-items:center}
+.pp-sheet-list em{font-style:normal;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.pp-sheet-list .pp-pips i{width:8px;height:8px;border-color:var(--pp-ink)}
+.pp-sheet-go{align-self:flex-start}
+.pp-stamp.pp-up{gap:8px}
+/* results, opened row (29 Nov): the clue list reads like the ladder: value on the left, reached steps filled, the miss marked */
+.rclues{counter-reset:none;gap:6px}
+.rclues li{color:var(--muted);opacity:.55}
+.rclues li.on,.rclues li.miss{opacity:1}
+.rclues li.on{color:var(--paper)}
+.rclues .rc-line{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center}
+.rclues .rc-line>span::before{content:none}
+.rc-pts{font-stretch:125%;font-weight:900;font-size:12.5px;text-align:center;border:1.5px solid var(--line-strong);border-radius:5px;padding:2px 0;color:var(--muted);font-variant-numeric:tabular-nums}
+.rclues li.on .rc-pts{color:var(--bg,#0E1A33);background:var(--tc);border-color:var(--tc)}
+.rclues li.miss .rc-pts{border-style:dashed;color:var(--paper)}
+.rclues .rc-why{margin:3px 0 0 62px;font-size:13px;color:var(--muted);line-height:1.35}
+.ab-tab b{font-stretch:125%;font-variant-numeric:tabular-nums}
+.ab-list ul{margin-top:8px}
+.rrow .rfact{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.rclues .rc-why{font-weight:600;color:var(--paper);opacity:.85}
+.ab-list{max-height:230px;overflow:auto;overscroll-behavior:contain;padding-right:4px}
+.ab-list ul{max-height:none;overflow:visible;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px 14px;margin:8px 0 0}
+.ab-list li{display:block}
+.ab-list .me{color:var(--paper);font-weight:800}
+.ab-list li.me{color:var(--paper);font-weight:800}
+/* answer list (29 Nov, final): tabs in one even row; the list in two columns on phones, more on wider screens */
+.ab-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.ab-tab{justify-content:center;padding:5px 4px;min-width:0;gap:5px}
+.ab-tab b{font-size:15px}
+.ab-list ul{grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:6px 14px}
+.ab-tab{padding:5px 2px;gap:4px}.ab-tab b{font-size:14px}.ab-tab small{font-size:11px}
+/* step dashes everywhere (29 Nov): rounded, like the results rows; soft paper tone when empty */
+.pp-pips{display:inline-flex;gap:4px;vertical-align:middle}
+.pp-pips i,.pp-sheet-best .pp-pips i,.pp-sheet-list .pp-pips i{width:14px;height:6px;border:0;border-radius:2px;opacity:1;background:rgba(21,40,73,.14)}
+.pp-pips i.on{background:var(--pc)}
+.pp-stamp .pp-pips i{background:var(--line)}.pp-stamp .pp-pips i.on{background:var(--pc)}
+.pp-sheet-best{gap:12px}
+.pp-sheet-list .pp-pips i{width:12px;height:5px}
 </style>
 </head>
 <body>
@@ -628,7 +698,9 @@ html,body{overflow-x:clip}
   <h3 class="section-h">Where rarity comes from</h3>
   <p class="help-note" id="foot"></p>
   <h3 class="section-h">Streaks, passport and archive</h3>
-  <p class="help-note">Play the daily puzzle on its day to build your streak. Every country you name gets stamped in your passport in its tier color. Missed a day? Past puzzles stay playable in the archive on the home page, but they don't count toward your streak.</p>
+  <p class="help-note">Play the daily puzzle on its day to build your streak. Every country you name gets a visa stamp on its region's page (each region has its own ink). The small bars on a visa show how high it has climbed for you; reach the top and it gets a gold postage stamp and its own postcard. Missed a day? Past puzzles stay playable in the archive on the home page, but they don't count toward your streak.</p>
+  <h3 class="section-h">Display</h3>
+  <label class="cb-row"><input type="checkbox" id="cb-toggle"> <span><b>Colour-blind marks</b><small>Score squares show 1 to 4 bars as well as colour, and orange turns redder so it never looks like gold.</small></span></label>
   <p class="credit">A game by <b>SMURPHYSLAW</b>. Anything that can go wrong with your geography will go wrong, usually somewhere in Central Asia. <a href="https://smurphyslaw.github.io/games/">More SMURPHYSLAW games</a></p>
   <p class="help-note shoutout">Shoutout to Nern, Milla and Murph. Yes, I’ll be checking your scores.</p>
   <button class="btn wide" id="help-go">Got it</button>
@@ -959,11 +1031,13 @@ function h(tag,attrs,...kids){const e=document.createElement(tag);
   for(const k in attrs||{}){const v=attrs[k];if(v==null||v===false)continue;
     if(k==="style")e.setAttribute("style",v);else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?"":v);}
   kids.flat().forEach(k=>{if(k==null||k===false)return;e.append(k.nodeType?k:document.createTextNode(String(k)))});return e;}
-const tv=i=>`--tc:var(${i==null||i<0?"--miss":TIERS[i].tc})`;
+const tv=i=>`--tc:var(${i==null||i<0?"--miss":TIERS[i].tc});--rf:${i==null||i<0?0:i>=5?4:i>=4?3:i>=2?2:1}`;
 const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 let COL={};
 function readColors(){COL={land:cssv("--land"),edge:cssv("--edge"),ocean:cssv("--ocean"),dot:cssv("--ocean-dot"),shadow:cssv("--shadow"),paper:cssv("--paper"),ink:cssv("--paper"),lo:cssv("--edge"),miss:cssv("--miss"),t:TIERS.map(t=>cssv(t.tc))}}
+try{if(localStorage.getItem("rare-earth:cb")==="on")document.documentElement.classList.add("cb");}catch(e){}
 readColors();
+{const t=document.getElementById("cb-toggle");if(t){t.checked=document.documentElement.classList.contains("cb");t.addEventListener("change",()=>{document.documentElement.classList.toggle("cb",t.checked);try{localStorage.setItem("rare-earth:cb",t.checked?"on":"off")}catch(e){}readColors();});}}
 function rgba(hex,a){const m=/^#?([0-9a-f]{6})$/i.exec(hex||"");if(!m)return hex;const n=parseInt(m[1],16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
 function countUp(el,to,ms,prefix=""){const from=+(el.dataset.v||0);el.dataset.v=to;if(reduceMotion||from===to){el.textContent=prefix+to.toLocaleString("en-US");return}
   const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/ms);el.textContent=prefix+Math.round(from+(to-from)*(1-Math.pow(1-k,3))).toLocaleString("en-US");if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);}
@@ -1059,6 +1133,13 @@ function registerInk(row,score,ink,animated){
 }
 
 /* ---------- the globe ---------- */
+// [label, [lon, lat], coast key from the hint data, ocean?] ("|" breaks a line)
+const WATERS=[["PACIFIC|OCEAN",[-150,12],"pacific-ocean",1],["PACIFIC|OCEAN",[-118,-32],"pacific-ocean",1],["PACIFIC|OCEAN",[165,25],"pacific-ocean",1],["ATLANTIC|OCEAN",[-45,28],"atlantic-ocean",1],["ATLANTIC|OCEAN",[-20,-22],"atlantic-ocean",1],
+  ["INDIAN|OCEAN",[78,-18],"indian-ocean",1],["ARCTIC|OCEAN",[-160,80],"arctic-ocean",1],["SOUTHERN|OCEAN",[60,-62],"",1],
+  ["MEDITERRANEAN|SEA",[19.8,34],"mediterranean-sea"],["CARIBBEAN|SEA",[-74,14.8],"caribbean-sea"],["RED|SEA",[38.6,20],"red-sea"],["BLACK SEA",[33.8,43.2],"black-sea"],["BALTIC|SEA",[19.2,56.8],"baltic-sea"],
+  ["NORTH|SEA",[3.6,56.4],"north-sea"],["PERSIAN|GULF",[51.2,27.4],"persian-gulf"],["GULF OF|GUINEA",[2.5,1.5],"gulf-of-guinea"],["SOUTH|CHINA SEA",[114,13],"south-china-sea"],["ARABIAN|SEA",[64,14],"arabian-sea"],
+  ["BAY OF|BENGAL",[88.5,15],"bay-of-bengal"],["GULF OF|MEXICO",[-90,25],"gulf-of-mexico"],["CORAL|SEA",[155,-16],"coral-sea"],["TASMAN|SEA",[161,-38],"tasman-sea"],["SEA OF|JAPAN",[134.5,40],"sea-of-japan"],
+  ["BERING|SEA",[-178,57.5],"bering-sea"],["HUDSON|BAY",[-85.5,59.5],"hudson-bay"],["CASPIAN|SEA",[50.5,42],""]];
 const DOTS={andorra:[1.5,42.5],antigua:[-61.8,17.1],bahrain:[50.55,26],barbados:[-59.55,13.2],capeverde:[-23.6,15.1],comoros:[43.9,-11.9],dominica:[-61.35,15.4],grenada:[-61.7,12.1],kiribati:[173,1.35],liechtenstein:[9.55,47.15],maldives:[73.2,3.2],malta:[14.4,35.9],marshall:[171.2,7.1],mauritius:[57.55,-20.3],micronesia:[158.2,6.9],monaco:[7.42,43.74],nauru:[166.93,-.53],palau:[134.6,7.5],stkitts:[-62.7,17.3],stlucia:[-60.98,13.9],stvincent:[-61.2,13.25],samoa:[-172.1,-13.8],sanmarino:[12.46,43.94],saotome:[6.7,.3],seychelles:[55.5,-4.6],singapore:[103.8,1.35],tonga:[-175.2,-21.2],tuvalu:[179.2,-8.5],vatican:[12.45,41.9]};
 const CENT_FIX={france:[2.5,46.6],usa:[-98,39],norway:[9,61.5],netherlands:[5.4,52.2],russia:[95,61],fiji:[178,-17.8],chile:[-71,-33],newzealand:[172.5,-41.5],denmark:[9.6,56],uk:[-2.5,53.5],canada:[-100,58],indonesia:[117,-2],malaysia:[109,4],ecuador:[-78.5,-1.5],spain:[-3.7,40.3],portugal:[-8.2,39.6],japan:[138,36.5],italy:[12.5,42.8],greece:[22,39.3],cyprus:[33.2,35],somalia:[46,6],png:[145,-6.5],solomon:[160,-9.5],vanuatu:[167,-16],bahamas:[-77.5,24.5],philippines:[122,12],australia:[134,-25],argentina:[-64,-35],southafrica:[24,-29]};
 const GL={cv:$("globe"),ctx:null,proj:null,path:null,feats:[],byId:new Map(),cent:{},ready:false,rot:[-15,-15,0],spin:true,speed:.005,anim:null,zoom:1,zoomTo:1,lastTouch:-1e9,autoSpin:false,
@@ -1091,6 +1172,8 @@ function visible(ll){return GL.proj&&d3.geoDistance(ll,[-GL.rot[0],-GL.rot[1]])<
 function flyTo(id,dur=1500){const ll=GL.cent[id];if(!ll||!GL.proj)return;const from=GL.rot.slice();const to=[-ll[0],Math.max(-55,Math.min(55,-ll[1]))*.9,0];
   while(to[0]-from[0]>180)to[0]-=360;while(to[0]-from[0]<-180)to[0]+=360;GL.spin=false;GL.anim={start:performance.now(),dur:reduceMotion?1:dur,interp:d3.interpolate(from,to)};}
 function frame(t){try{drawFrame(t)}catch(e){try{GL.ctx.restore()}catch(_){}}requestAnimationFrame(frame);}
+// countries within reach of a sea label, worked out once per label
+const SEA_NEAR=new Map(),seaNear=ll=>{const k=ll.join();if(!SEA_NEAR.has(k))SEA_NEAR.set(k,GL.feats.filter(f=>{const b=d3.geoBounds(f);return b[0][1]<ll[1]+14&&b[1][1]>ll[1]-14&&(b[0][0]>b[1][0]||(b[0][0]<ll[0]+20&&b[1][0]>ll[0]-20));}));return SEA_NEAR.get(k);};
 function drawFrame(t){
   const dt=Math.min(64,t-(GL.last||t));GL.last=t;
   const cv=GL.cv,ctx=GL.ctx,dpr=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,TAU=Math.PI*2;
@@ -1116,6 +1199,27 @@ function drawFrame(t){
         ctx.beginPath();GL.feats.forEach(f=>GL.path(f));ctx.fillStyle=COL.land;ctx.globalAlpha=1-GL.dim*.6;ctx.fill();ctx.globalAlpha=1;
         GL.feats.forEach(f=>{const c=GL.colorOf(f.properties.r);if(!c)return;ctx.beginPath();GL.path(f);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle=COL.edge;ctx.lineWidth=.9;ctx.lineJoin="round";ctx.stroke();});
         ctx.beginPath();GL.path(GL.borders);ctx.strokeStyle=COL.edge;ctx.lineWidth=.8;ctx.stroke();
+        // ocean and sea names in pale printed capitals, like a desk globe: oceans always, seas once zoomed in (29 Nov preview).
+        // A label fades toward the edge of the globe; GL.seaHi brightens one sea (a hint that names a coast).
+        {const ctr=[-GL.rot[0],-GL.rot[1]];ctx.textAlign="center";ctx.textBaseline="middle";
+          // which size each label fits at is worked out only when the view moves, then reused
+          const vk=Math.round(GL.rot[0]*2)+","+Math.round(GL.rot[1]*2)+","+Math.round(GL.zoom*20)+","+Math.round(w)+","+(GL.seaHi||"");if(GL.waterKey!==vk){GL.waterKey=vk;GL.waterFit=new Map();}
+          WATERS.forEach(([name,ll,key,big],wi)=>{if(!big&&GL.zoom<1.5)return;const d=d3.geoDistance(ll,ctr),fade=Math.max(0,Math.min(1,(Math.cos(d)-.3)/.45));if(!fade)return;
+            const [x,y]=GL.proj(ll),hi=GL.seaHi&&GL.seaHi===key,lines=name.split("|"),base=big?Math.min(13,9.5+GL.zoom*1.2):Math.min(11.5,7+GL.zoom*1.2);
+            const fontAt=sz=>{ctx.font=`italic 700 ${sz.toFixed(1)}px Archivo, Arial, sans-serif`;ctx.letterSpacing=(big?.22:.12)*sz+"px";};
+            let size=GL.waterFit.get(wi);
+            if(size===undefined){size=0;for(const sz of big?[base]:[base,base*.86,base*.74]){fontAt(sz);const tw=Math.max(...lines.map(l=>ctx.measureText(l).width)),th=lines.length*sz*1.2,r=LR-6;
+                // whole or not at all: on the globe, and a sea name on water (sampled against the countries near that sea)
+                if([[x-tw/2,y-th/2],[x+tw/2,y-th/2],[x-tw/2,y+th/2],[x+tw/2,y+th/2]].some(([px,py])=>Math.hypot(px-cx,py-cy)>r))continue;
+                if(!big&&!hi){const near=seaNear(ll),pts=[[-.42,-.3],[0,-.3],[.42,-.3],[-.42,.3],[0,.3],[.42,.3],[-.42,0],[.42,0]].map(([u,v])=>GL.proj.invert([x+u*tw,y+v*th]));
+                  if(pts.some(p=>!p||near.some(ft=>d3.geoContains(ft,p))))continue;}
+                size=sz;break;}
+              GL.waterFit.set(wi,size);}
+            if(!size)return;fontAt(size);const ly=i=>y+(i-(lines.length-1)/2)*size*1.2;
+            // the sea a hint names always shows, outlined in ocean blue so it reads even where it crosses land
+            if(hi){ctx.strokeStyle=COL.ocean;ctx.lineWidth=3.2;ctx.lineJoin="round";lines.forEach((ln,i)=>ctx.strokeText(ln,x,ly(i)));}
+            ctx.fillStyle=rgba(COL.paper,(hi?.95:big?.34:.32)*fade);lines.forEach((ln,i)=>ctx.fillText(ln,x,ly(i)));});
+          ctx.letterSpacing="0px";}
         if(GL.hl&&GL.byId.has(GL.hl)){ctx.beginPath();GL.byId.get(GL.hl).forEach(f=>GL.path(f));ctx.strokeStyle=COL.edge;ctx.lineWidth=1.4;ctx.lineJoin="round";ctx.stroke();}
         if(GL.hover&&GL.hover!==GL.hl&&GL.byId.has(GL.hover)){ctx.beginPath();GL.byId.get(GL.hover).forEach(f=>GL.path(f));ctx.fillStyle=rgba(COL.edge,.14);ctx.fill();ctx.strokeStyle=COL.edge;ctx.lineWidth=1.8;ctx.lineJoin="round";ctx.stroke();}
         for(const id in DOTS){const ll=DOTS[id];if(!visible(ll))continue;const [x,y]=GL.proj(ll),c=GL.colorOf(id);ctx.beginPath();ctx.arc(x,y,c?4.4:1.9,0,TAU);ctx.fillStyle=c||rgba(COL.land,.8*(1-GL.dim*.6));ctx.fill();if(c){ctx.strokeStyle=COL.edge;ctx.lineWidth=1.6;ctx.stroke()}}
@@ -1241,7 +1345,7 @@ const scoreOf=(set,A=answers())=>set.reduce((s,pid)=>s+(A[pid]?.pts||0),0);
 const app=$("app");
 let tourTimer=0,cdTimer=0;
 function setScreen(name,...nodes){document.body.classList.remove("typing");S.screen=name;S.epoch++;GL.zoomTo=1;GL.autoSpin=false;stopTimer();clearInterval(tourTimer);clearInterval(cdTimer);S.boardEl=null;$("tip").hidden=true;
-  GL.pins=[];GL.hl=null;GL.hover=null;GL.info=null;GL.onPick=null;delete $("stage").dataset.pp;GL.labelIds=null;app.replaceChildren(...nodes);renderHud();window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));}
+  GL.pins=[];GL.hl=null;GL.hover=null;GL.info=null;GL.onPick=null;delete $("stage").dataset.pp;GL.labelIds=null;GL.seaHi=null;app.replaceChildren(...nodes);renderHud();window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));}
 function renderHud(){
   $("hud-day").textContent=S.archive?`No. ${S.archive}`:S.practice?"Practice round":`No. ${PNUM}`;
   const st=streak(),sEl=$("hud-streak");sEl.querySelector("b").textContent=String(st);sEl.classList.toggle("hot",st>0);sEl.title=`Daily streak: ${st}`;
@@ -1378,7 +1482,7 @@ function bubbyTip(pr,err,input){
   err.classList.add("gold");err.textContent=`Psst, Murph. Bubby says try ${C[pool[hh%pool.length]].name}.`;input.value="";}
 function suggest(q){const n=norm(q);if(!n)return[];const out=[];
   for(const c of LIST){let best=9,via=null;c.search.forEach((s,i)=>{const r=s===n?-1:s.startsWith(n)?0:s.split(" ").some(w=>w.startsWith(n))?1:(n.length>=3&&s.includes(n))?2:9;if(r<best){best=r;via=i===0?null:c.aliases[i-1]}});if(best<9)out.push({id:c.id,r:best,via})}
-  return out.sort((a,b)=>a.r-b.r||C[b.id].fame-C[a.id].fame||C[a.id].name.localeCompare(C[b.id].name)).slice(0,TOUCH?4:6);}
+  return out.sort((a,b)=>a.r-b.r||C[b.id].fame-C[a.id].fame||C[a.id].name.localeCompare(C[b.id].name)).slice(0,15);} // the list scrolls, so every match can be reached (owner, 29 Nov: Lesotho was cut off after "L")
 
 /* ---------- reveal ---------- */
 function renderReveal(){
@@ -1568,7 +1672,10 @@ function camera(ll,dur=1100,zoom=1){ // turn and zoom together, eased on one cur
 const lakeOf=q=>{const r=q.clues.map(c=>c.rule).find(r=>r.field==="lakes");return r&&LAKES[r.value]?{id:r.value,geo:LAKES[r.value]}:null;};
 const MAXZ=()=>innerWidth<=520?1.9:1.5;
 // zoom grows as the set of possible answers shrinks
-const zoomForSet=ids=>{const pts=ids.map(id=>GL.cent[id]).filter(Boolean);if(pts.length<2)return MAXZ();const c=d3.geoCentroid({type:"MultiPoint",coordinates:pts});const spread=Math.max(...pts.map(p=>d3.geoDistance(p,c)))*180/Math.PI;return Math.max(1,Math.min(MAXZ(),38/Math.max(1,spread)));};
+// one country: zoom by its size, so a small one (Lebanon, Bahrain) fills more than a speck; the view is never narrower than about 35 degrees
+const zoomForOne=id=>{const fs_=(typeof shapeOf==="function"?shapeOf(id):GL.byId.get(id))||[];if(!fs_.length)return MAXZ();const b=d3.geoBounds({type:"FeatureCollection",features:fs_});
+  let w=b[1][0]-b[0][0];if(w<0)w+=360;const ext=Math.max(w,b[1][1]-b[0][1]),span=Math.max(35,ext*5)*Math.PI/180;return Math.max(MAXZ(),Math.min(3.4,1/Math.sin(span/2)));};
+const zoomForSet=ids=>{const pts=ids.map(id=>GL.cent[id]).filter(Boolean);if(pts.length<2)return ids.length===1?zoomForOne(ids[0]):MAXZ();const c=d3.geoCentroid({type:"MultiPoint",coordinates:pts});const spread=Math.max(...pts.map(p=>d3.geoDistance(p,c)))*180/Math.PI;return Math.max(1,Math.min(MAXZ(),38/Math.max(1,spread)));};
 const linesOf=(q,upTo)=>q.clues.slice(0,upTo+1).map(c=>c.rule.field).filter(f=>f==="equator"||f==="tropicCancer"||f==="tropicCapricorn");
 
 /* lines and lakes drawn on the globe */
@@ -1639,11 +1746,16 @@ renderPlay=function(){
     const tc=GL.cent[target],far=x=>tc&&GL.cent[x]?d3.geoDistance(tc,GL.cent[x]):9;
     for(let j=n-2;j>=0&&out.length<6;j--){const pool=q.answers[j].filter(x=>!out.includes(x)).sort(j===n-2?(a,b)=>C[b].fame-C[a].fame:(a,b)=>far(a)-far(b));for(const x of pool){if(out.length>=6)break;out.push(x);}}
     return out.sort((a,b)=>C[a].name.localeCompare(C[b].name));})();
-  const basePlan=hintPlan(q,target),nudge=basePlan.slice(0,-1).find(p=>!p.text.includes(" is in "))||null; // the globe already shows the region
+  const basePlan=hintPlan(q,target);
+  // hint 1's line (29 Nov): one named fact (a neighbour, then a coast) that rules out some of the six countries hint 2 lights,
+  // but leaves at least two. Never the region (the globe shows it) and never a population band (too vague to use).
+  const nudge=(()=>{const ok=(basePlan.cands||[]).filter(k=>!k.soft&&!k.pop&&!k.text.includes(" is in ")),left=k=>shortlist.filter(k.t).length;
+    // a line that rules nothing out is worse than none: then the globe turning is the whole hint
+    return ok.filter(k=>left(k)>=2&&left(k)<shortlist.length).sort((a,b)=>b.w-a.w||left(a)-left(b))[0]||null;})();
   const PLAN=[{text:(nudge?nudge.text+" ":"")+"The globe has turned to its part of the world."},
     {text:"One of the lit countries is the top answer. Tap one on the globe, or a name here, to pick it.",chips:true},basePlan.at(-1)];
   function globeHints(fly){
-    if(hintsUsed>=1){GL.spin=false;const c=GL.cent[target];if(fly&&c&&hintsUsed===1)camera(c,1000,Math.min(MAXZ(),1.8));}
+    if(hintsUsed>=1){GL.spin=false;if(nudge&&nudge.sea)GL.seaHi=nudge.sea;const c=GL.cent[target];if(fly&&c&&hintsUsed===1)camera(c,1000,Math.min(MAXZ(),1.8));}
     if(hintsUsed>=2){GL.colorOf=x=>shortlist.includes(x)?COL.paper:null;GL.labelIds=shortlist.slice();
       GL.info=x=>shortlist.includes(x)?{text:"Tap to pick"}:null;
       GL.onPick=x=>{if(!shortlist.includes(x))return false;pick(x);return true;};
@@ -1660,7 +1772,7 @@ renderPlay=function(){
     hintBtn.replaceChildren(h("span",null,hintsUsed?"Another hint":"Hint"),h("em",{class:"hint-cost-tag",style:"--tone:"+COL.t[tierForPts(q,next)]},`top becomes ${fmt(next)}`+(next<900&&hintsUsed+1>=2&&!S.practice?", no postcard":"")));
     hintBtn.setAttribute("aria-label",`${hintsUsed?"Another hint":"Hint"}. The top answer would then be worth ${fmt(next)}`);hintMax.textContent=hintsUsed?`With ${hintsUsed===1?"1 hint":hintsUsed+" hints"}, the most you can get here is ${fmt(worth(ptsAt(q,q.clues.length-1),hintsUsed))}.`:"";hintMax.hidden=!hintsUsed;}
   drawHints();
-  const drawSugg=()=>{list.replaceChildren(...sugg.map((s,i)=>h("li",null,h("button",{type:"button",role:"option","aria-selected":String(i===hl),onmousedown:e=>e.preventDefault(),onclick:()=>pick(s.id)},h("span",null,C[s.id].name),s.via?h("small",null,s.via):null))));list.hidden=!sugg.length;};
+  const drawSugg=()=>{list.replaceChildren(...sugg.map((s,i)=>h("li",null,h("button",{type:"button",role:"option","aria-selected":String(i===hl),onmousedown:e=>e.preventDefault(),onclick:()=>pick(s.id)},h("span",null,C[s.id].name),s.via?h("small",null,s.via):null))));list.hidden=!sugg.length;const on=list.querySelector("[aria-selected=true]");if(on&&hl)on.scrollIntoView({block:"nearest"});else list.scrollTop=0;};
   const lockBtn=h("button",{type:"button",class:"btn lock-btn",disabled:true,onclick:()=>lockIn()},"Lock in");
   const passBtn=h("button",{type:"button",class:"btn ghost small pass-btn",onclick:()=>submit(null,false)},"Pass");
   const pick=id=>{input.value=C[id].name;sugg=[];drawSugg();err.textContent="";lockBtn.disabled=false;lockBtn.classList.add("ready");if(!TOUCH)input.focus({preventScroll:true});};
@@ -1704,7 +1816,7 @@ renderPlay=function(){
     if(!S.practice)S.daily.open=null;
     const pen=k===q.clues.length-1?(HCOST[hintsUsed]||0):0,got=Math.round(ptsAt(q,k)*(1-pen)/10)*10,ti=k<0?-1:tierForPts(q,got);
     answers()[q.id]={c:cid||null,k,t:ti,pts:got,full:ptsAt(q,k),h:hintsUsed,n:isNew,to:!!timedOut&&!cid};
-    if(!S.practice&&k>=0){PROF.stamps[cid]=Math.max(PROF.stamps[cid]??-1,ti);earnPassport(q,cid,k,answers()[q.id]);}
+    if(!S.practice&&k>=0){const was=PROF.stamps[cid];if(was!=null&&ti>was)answers()[q.id].up=was;PROF.stamps[cid]=Math.max(was??-1,ti);earnPassport(q,cid,k,answers()[q.id]);}
     if(!S.practice&&TODAY_SET.every(p=>S.daily.answers[p]))PROF.hist[TODAY]=scoreOf(TODAY_SET,S.daily.answers);
     if(!S.practice)saveProfile();
     saveLocal();pushDay();renderReveal(true);if(cid&&!timedOut)sfx.lock();
@@ -1756,15 +1868,16 @@ function hintPlan(q,id){const CN={AF:"Africa",AS:"Asia",EU:"Europe",NA:"North Am
   const named=rules.filter(r=>r.field==="borders"||r.field==="enclosedBy").map(r=>r.value),conts=rules.filter(r=>r.field==="continents").flatMap(r=>String(r.value).split(","));
   const cands=[];
   const reg=hd.r;if(reg&&!(conts.length&&!conts.includes(regCont(reg)))&&!conts.some(k=>CN[k]===reg))cands.push({w:1,text:`${lead} is in ${reg}.`,t:x=>H(x).r===reg});
-  if(hd.p){const b=popBand(hd.p);cands.push({w:1,text:POP_TXT[b],t:x=>H(x).p>0&&popBand(H(x).p)===b});}
+  if(hd.p){const b=popBand(hd.p);cands.push({w:1,pop:true,text:POP_TXT[b],t:x=>H(x).p>0&&popBand(H(x).p)===b});}
   // the map data counts inner seas as part of their ocean (Greece "touches the Atlantic"), so name an ocean only when it's the country's only water
   const oceanOnly=(hd.cs||[]).every(k=>/-ocean$/.test(k));
-  for(const sea of (hd.cs||[]).filter(k=>HINT_SEAS.includes(k)&&(oceanOnly||!/-ocean$/.test(k))&&!rules.some(r=>r.value===k)))cands.push({w:1.5,text:`It has a coast on ${seaName(sea)}.`,t:x=>(H(x).cs||[]).includes(sea)});
+  for(const sea of (hd.cs||[]).filter(k=>HINT_SEAS.includes(k)&&(oceanOnly||!/-ocean$/.test(k))&&!rules.some(r=>r.value===k)))cands.push({w:1.5,sea,text:`It has a coast on ${seaName(sea)}.`,t:x=>(H(x).cs||[]).includes(sea)});
   // no neighbour counts as hints (owner, 28 Nov): like count clues, they feel like homework and narrow almost nothing
   for(const nb of (hd.b||[]).filter(x=>!top.includes(x)&&!named.includes(x)&&C[x]).sort((x,y)=>C[y].fame-C[x].fame))cands.push({w:2.5,text:`It shares a border with ${C[nb].name}.`,t:x=>(H(x).b||[]).includes(nb)});
   const fin=rules.at(-1);if(fin.field==="lakes"||fin.field==="rivers"){const key=fin.field==="lakes"?"l":"v",others=Object.keys(HINTS).filter(x=>x!==id&&!top.includes(x)&&(HINTS[x][key]||[]).includes(fin.value));
     if(others.length)cands.push({w:2.5,text:`${q.reveal.feature||"It"} is shared with ${others.slice(0,2).map(x=>C[x].name).join(" and ")}.`,t:()=>true,soft:true});}
-  let cap=(hd.cap||"").split("(")[0].split(";")[0].split(",")[0].trim(); // no regex escapes: the build step strips backslashescap=new DOMParser().parseFromString(cap,"text/html").documentElement.textContent;
+  let cap=(hd.cap||"").split("(")[0].split(";")[0].split(",")[0].trim(); // no regex escapes: the build step strips backslashes
+  cap=new DOMParser().parseFromString(cap,"text/html").documentElement.textContent;
   const capCand=cap&&!cap.toLowerCase().includes(c.name.toLowerCase().split(" ")[0])&&!rules.some(r=>r.field==="capital")?{w:3,text:`Its capital is ${cap}.`,t:x=>x===id}:null;
   const ok=cands.filter(k=>k.t(id)),left=(k,set)=>set.filter(k.t);
   // hint 1: the vaguest clue that still rules someone out, without settling the step below the top
@@ -1774,7 +1887,7 @@ function hintPlan(q,id){const CN={AF:"Africa",AS:"Asia",EU:"Europe",NA:"North Am
   const h2=ok.filter(k=>k!==h1&&(k.soft||left(k,P1).length<P1.length)).sort((a,b)=>left(a,Q1).length-left(b,Q1).length||left(a,P1).length-left(b,P1).length||a.w-b.w)[0]||capCand;
   const picks=[h1,h2].filter(Boolean);if(picks.length<2&&capCand&&!picks.includes(capCand))picks.push(capCand);
   picks.push({w:4,text:`Its name starts with ${c.name[0]} and has ${c.name.replace(/[^A-Za-z]/g,"").length} letters.`});
-  return picks;}
+  picks.cands=ok;return picks;}
 function hintText(q,id,n){return hintPlan(q,id)[n-1].text;}
 // Murph's secret helper, ladder edition: Bubby whispers a country that reaches the top
 function murphTip(q,err,input){const pool=q.answers.at(-1).slice().sort();let hh=0;for(const ch of q.id+TODAY)hh=(hh*31+ch.charCodeAt(0))>>>0;
@@ -1871,13 +1984,14 @@ renderReveal=function(animate=true){
 // every answer, Krillion-style (owner, 28 Nov): one tab per score, a list that scrolls, and a search for any country
 function answerBrowser(q,me){
   const n=q.clues.length,byName=(x,y)=>C[x].name.localeCompare(C[y].name);
-  const tiers=[];for(let j=n-1;j>=0;j--)tiers.push({j,pts:ptsAt(q,j),ids:q.answers[j].filter(x=>!(q.answers[j+1]||[]).includes(x)).sort(byName)});
+  const tiers=[];for(let j=n-1;j>=0;j--)tiers.push({j,pts:ptsAt(q,j),ids:q.answers[j].slice().sort(byName)}); // everyone who reaches step j, not only those who stop there (owner, 29 Nov)
   const mine=reached(q,me);let cur=Math.max(0,tiers.findIndex(t=>t.j===(mine>=0?mine:n-1)));
   const tabs=h("div",{class:"ab-tabs",role:"tablist"}),list=h("div",{class:"ab-list"}),res=h("p",{class:"ab-res",role:"status"});
   const search=h("input",{type:"search",class:"ab-search",placeholder:"Check any country","aria-label":"Check how far any country climbs",autocomplete:"off",spellcheck:"false"});
   const draw=()=>{tabs.replaceChildren(...tiers.map((t,i)=>h("button",{type:"button",role:"tab","aria-selected":String(i===cur),class:"ab-tab"+(i===cur?" on":""),style:"--tc:"+COL.t[tierAt(q,t.j)],onclick:()=>{cur=i;draw();}},h("b",null,fmt(t.pts)),h("small",null,String(t.ids.length)))));
-    const t=tiers[cur];list.replaceChildren(h("p",{class:"ab-cap"},t.j===n-1?`The top: fits all ${n} clues.`:`Stops at step ${t.j+1}: fits ${t.j?"clues 1–"+(t.j+1):"clue 1"}, not clue ${t.j+2}.`),
-      h("ul",null,...t.ids.map(x=>h("li",{class:x===me?"me":""},C[x].name))));};
+    const t=tiers[cur];list.replaceChildren(
+      // a plain list of every country that reaches this step, the same rule as everywhere else in the game (owner, 29 Nov)
+      h("ul",null,...t.ids.map(x=>h("li",{class:x===me?"me":""},x===me?C[x].name+" (you)":C[x].name))));};
   search.addEventListener("input",()=>{const v=search.value.trim();const id=LOOKUP.get(norm(v))||(norm(v).length>=3?(suggest(v)[0]||{}).id:null);
     if(!v){res.textContent="";return;}if(!id){res.textContent="No country by that name.";return;}
     const k=reached(q,id);res.textContent=k===n-1?`${C[id].name} fits all ${n} clues: ${fmt(ptsAt(q,k))}.`:`${missLine(q,k,id)} ${k<0?"It scores 0.":"It scores "+fmt(ptsAt(q,k))+"."}`;
@@ -1893,17 +2007,17 @@ renderDone=function(celebrate=false){
   const rows=S.set.map((pid,qi)=>{const q=LP[pid],a=A[pid]||{t:-1,pts:0,k:-1},k=a.k??-1,n=q.clues.length,top=q.answers.at(-1);
     const steps=h("span",{class:"rstep","aria-label":`${k+1} of ${n} steps`},q.clues.map((c,j)=>h("i",{class:j<=k?"on":"",style:j<=k?"--tc:"+COL.t[tierAt(q,j)]:""})));
     const fact=q.id.startsWith("practice-")?(q.fieldNote||""):(typeof factFor==="function"&&factFor(cardKey(q)))||"";
-    return h("details",{class:"rowd rrow"},h("summary",{class:"row",style:tv(a.t)},
+    return h("details",{class:"rowd rrow",ontoggle:e=>{const d=e.currentTarget;if(d.open)document.querySelectorAll(".rrow[open]").forEach(o=>{if(o!==d)o.open=false;});}},h("summary",{class:"row",style:tv(a.t)},
         h("span",{class:"rnum"},String(qi+1)),
         h("div",{class:"rmid"},h("b",null,a.c?C[a.c].name:a.to?"Time ran out":"Passed"),steps,a.h?h("small",{class:"rhint"},`${a.h} ${a.h===1?"hint":"hints"}`):null),
         h("strong",{class:"number inked p",style:"--tone:"+(a.t>=0?COL.t[a.t]:COL.miss)},fmt(a.pts))),
       h("div",{class:"row-more"},
-        h("ol",{class:"rclues"},q.clues.map((c,j)=>{const stop=q.answers[j].filter(x=>!(q.answers[j+1]||[]).includes(x)).sort((x,y)=>C[x].name.localeCompare(C[y].name));
-          return h("li",{class:j<=k?"on":j===k+1&&a.c?"miss":""},
-            h("div",{class:"rc-line"},h("span",null,c.clue.replace(/^…and /,"").replace(/^./,m=>m.toUpperCase())),h("em",null,`${q.answers[j].length} fit`)),
-            j===k+1&&a.c?h("p",{class:"rc-why"},missLine(q,k,a.c)):null,
+        h("ol",{class:"rclues"},q.clues.map((c,j)=>{
+          return h("li",{class:j<=k?"on":j===k+1&&a.c?"miss":"",style:"--tc:"+COL.t[tierAt(q,j)]},
+            h("div",{class:"rc-line"},h("b",{class:"rc-pts"},j===k+1&&a.c?"✕":fmt(ptsAt(q,j))),h("span",null,c.clue.replace(/^…and /,"").replace(/^./,m=>m.toUpperCase())),h("em",null,`${q.answers[j].length} fit`)),
+            j===k+1&&a.c?h("p",{class:"rc-why"},(m=>{const i=m.indexOf(": ");const r=i>=0?m.slice(i+2):m;return r[0].toUpperCase()+r.slice(1);})(missLine(q,k,a.c))):null, // just the reason: the row already says where it stopped
             null);})),answerBrowser(q,a.c),
-        fact?h("p",{class:"why"},fact):null));});
+        fact?h("p",{class:"why rfact"},h("b",null,"Did you know? "),fact):null));});
   const box=h("pre",{class:"sharebox"},shareText());
   const copied=h("span",{class:"status",role:"status"});
   const copy=h("button",{class:"btn",onclick:()=>{const txt=shareText();const sel=()=>{const r=document.createRange();r.selectNodeContents(box);const s=getSelection();s.removeAllRanges();s.addRange(r);copied.textContent="Selected. Press Ctrl+C or ⌘C to copy.";};
@@ -2064,6 +2178,7 @@ function passportStrip(q,a,hidden){
       a.gold?h("span",null,h("b",null,nm+" postcard"),h("small",null,"New for your passport · tap to read"))
         :h("span",null,h("b",null,"New stamp: "+cd.name),h("small",null,`On your ${nm} postcard · tap to read`))));}
   else if(a.n)items.push(h("span",{class:"pp-stamp",style:"--stamp:"+COL.t[Math.max(1,a.t)]},`${nm} stamped`));
+  else if(a.up!=null&&rungOf(a.t)>rungOf(a.up))items.push(h("span",{class:"pp-stamp pp-up",style:"--stamp:"+COL.t[Math.max(1,a.t)]},`${nm} climbed higher: step ${rungOf(a.t)} of 4`,pipsEl(rungOf(a.t),a.t)));
   if(a.seal){const pg=PP_PAGES.find(p=>p.name===a.seal);const s=h("button",{type:"button",class:"pp-sealnote",onclick:()=>{PP_RETURN=ppFrom();renderPassport(a.seal);}},h("span",{class:"pp-sealart"}),h("span",null,h("b",null,a.seal+" complete"),h("small",null,"Every country on the page has a visa")));
     s.querySelector(".pp-sealart").innerHTML=sealSvg(a.seal,TODAY,pg?pg.ink:"#285180","sn");items.push(s);}
   if(!items.length)return null;
@@ -2165,10 +2280,20 @@ const ppEsc=t=>String(t).split("&").join("&amp;").split("<").join("&lt;");
 function ppDefs(){if(document.getElementById("pp-defs"))return;const d=document.createElementNS("http://www.w3.org/2000/svg","svg");d.id="pp-defs";d.setAttribute("width","0");d.setAttribute("height","0");d.setAttribute("aria-hidden","true");d.style.position="absolute";
   // worn rubber: a little ink drops out of every visa, as a real stamp would
   d.innerHTML=`<defs><filter id="pp-wear" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 0 0 0 2.05" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></defs>`;document.body.append(d);}
+// progress on a country, in the game's own terms: which step of four you've reached at best (tiers 1, 2, 4 and 5 are steps 1 to 4)
+const rungOf=t=>t==null||t<1?0:t>=5?4:t>=4?3:t>=2?2:1;
+const RUNG_PTS=["","100","250","500","1,000"];
+// the short forms real stamps use, where the full name would be too small to read
+const VISA_NAME={stvincent:"St Vincent & the Grenadines"};
 const VISA_SHAPES=["circle","oval","rect","round","hex","oct"];
-function visaSvg(id,day,ink){
-  const s=seedOf(id),shape=VISA_SHAPES[s%VISA_SHAPES.length],rot=((s>>4)%13)-6,narrow=shape==="circle";
-  const nm=C[id].name.toUpperCase(),maxW=narrow?50:74,fs=Math.min(9.5,maxW/(nm.length*.66));
+function visaSvg(id,day,ink,best=0){
+  const s=seedOf(id),nm=(VISA_NAME[id]||C[id].name).toUpperCase(),nl=nm.length>12&&nm.includes(" ")?splitName(nm,12):[nm];
+  // a two-line name never goes in a circle: the top of a circle is too narrow for it
+  const wOf=sh=>sh==="circle"?41:sh==="oval"?(nl.length>1?56:63):72,longest=Math.max(...nl.map(l=>l.length));
+  let shape=VISA_SHAPES[s%VISA_SHAPES.length];if((nl.length>1&&shape==="circle")||wOf(shape)/(longest*.9)<5.5)shape="round"; // too small to read: the roomier stamp
+  const rot=((s>>4)%13)-6,narrow=shape==="circle";
+  // the wide stretch and letter spacing make each capital about .9 of the font size; a long name goes on two lines
+  const maxW=wOf(shape),fs=Math.min(nl.length>1?7.6:9.5,maxW/(longest*.9));
   const S={circle:[`<circle cx="50" cy="35" r="32"/>`,`<circle cx="50" cy="35" r="28.5"/>`],oval:[`<ellipse cx="50" cy="35" rx="46" ry="31"/>`,`<ellipse cx="50" cy="35" rx="42.5" ry="27.5"/>`],
     rect:[`<rect x="4" y="5" width="92" height="60"/>`,`<rect x="7.5" y="8.5" width="85" height="53"/>`],round:[`<rect x="4" y="5" width="92" height="60" rx="11"/>`,`<rect x="7.5" y="8.5" width="85" height="53" rx="8"/>`],
     hex:[`<polygon points="16,5 84,5 97,35 84,65 16,65 3,35"/>`,`<polygon points="18.5,8.5 81.5,8.5 93,35 81.5,61.5 18.5,61.5 7,35"/>`],
@@ -2176,12 +2301,12 @@ function visaSvg(id,day,ink){
   const n=day?dayNo(day):null,date=day?fmtVisa(day):"",dfs=narrow?7.4:8.6;
   return `<svg viewBox="0 0 100 70" aria-hidden="true" style="color:${ink};transform:rotate(${rot}deg)"><g filter="url(#pp-wear)" fill="none" stroke="currentColor">
     <g stroke-width="2.2">${S[0]}</g><g stroke-width=".8">${S[1]}</g>
-    <text x="50" y="25" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="900" fill="currentColor" stroke="none" letter-spacing=".5" style="font-stretch:112%">${ppEsc(nm)}</text>
+    <text text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="900" fill="currentColor" stroke="none" letter-spacing=".5" style="font-stretch:112%">${nl.map((l,i)=>`<tspan x="50" y="${nl.length>1?17.8+i*7.4:25}">${ppEsc(l)}</tspan>`).join("")}</text>
     <path d="M${50-maxW*.36} 28.5h${maxW*.72}" stroke-width=".7"/>
     <text x="50" y="38.5" text-anchor="middle" font-size="${dfs}" font-weight="900" fill="currentColor" stroke="none" letter-spacing=".3">${date}</text>
-    <path d="M33 43.2l5 2.6-5 2.6z" fill="currentColor" stroke="none"/>
-    <text x="50" y="48.2" text-anchor="middle" font-size="6" font-weight="800" fill="currentColor" stroke="none" letter-spacing=".8">${n?"No. "+n:"ENTRY"}</text>
-    <path d="M62.5 49.5v-7.5M67.5 49.5v-7.5M62.5 48h5M62.5 45.5h5M62.5 43h5" stroke-width=".9"/></g></svg>`;}
+    <path d="M24.5 43.4l4.6 2.4-4.6 2.4z" fill="currentColor" stroke="none"/>
+    <text x="31" y="48.2" font-size="6" font-weight="800" fill="currentColor" stroke="none" letter-spacing=".5">${n?"No. "+n:"ENTRY"}</text>
+    ${[0,1,2,3].map(i=>`<rect x="${57+i*4.3}" y="43.8" width="3.2" height="3.2" stroke-width=".8"${i<best?` fill="currentColor"`:""}/>`).join("")}</g></svg>`;}
 // the globe's world file has no outline for 29 small countries (it shows them as dots), so stamps and postcards
 // take theirs from a 1:50m file built by tools/make-small-shapes.js, with the land around the tiny ones for context
 const SMALL=(()=>{try{return JSON.parse($("small-shapes").textContent)}catch(e){return{shapes:{},around:{}}}})();
@@ -2219,10 +2344,28 @@ const isGold=id=>PROF.stamps[id]===5||PROF.gold[id]!=null;
 function visaSlot(id,pg,day,at){
   if(PROF.stamps[id]==null)return h("span",{class:"pp-slot empty"},h("i",null,C[id].name));
   const gold=isGold(id),bt=h("button",{type:"button",class:"pp-slot"+(gold?" gold":""),"aria-label":`${C[id].name}: ${gold?"gold":"visited"}${day?", "+fmtVisa(day):""}`});
-  bt.innerHTML=visaSvg(id,day,pg.ink)+(gold?`<span class="pp-postage">${postageSvg(id,pg.ink,String(PROF.gold[id]||day||"2026").slice(0,4))}</span>`:"");
+  bt.innerHTML=visaSvg(id,day,pg.ink,rungOf(PROF.stamps[id]))+(gold?`<span class="pp-postage">${postageSvg(id,pg.ink,String(PROF.gold[id]||day||"2026").slice(0,4))}</span>`:"");
   bt.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")GL.hover=id;});bt.addEventListener("pointerleave",()=>{GL.hover=null;});
-  bt.addEventListener("click",()=>{if(gold){openPostcard(id,at);return;}GL.hl=id;GL.hlColor=COL.t[PROF.stamps[id]];GL.hover=null;flyTo(id,900);});
+  bt.addEventListener("click",()=>{GL.hl=id;GL.hlColor=COL.t[PROF.stamps[id]];GL.hover=null;flyTo(id,900);countrySheet(id,at);});
   return bt;}
+// every day you named a country, from the day saves: date, step reached and points
+function climbsOf(id){const out=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith("rare-earth:v2:"))continue;const day=k.slice(14);if(!isDay(day))continue;
+  try{const v=JSON.parse(localStorage.getItem(k));for(const a of Object.values(v.answers||{}))if(a&&a.c===id&&a.k>=0)out.push({day,t:a.t,pts:a.pts||0});}catch(e){}}
+  return out.sort((a,b)=>a.day<b.day?-1:1);}
+// the same step dashes as the results rows: each filled dash in its own step colour (green, blue, orange, gold)
+const pipsEl=(best,t)=>h("span",{class:"pp-pips","aria-label":`step ${best} of 4`},...[0,1,2,3].map(i=>h("i",{class:i<best?"on":"",style:i<best?"--pc:"+COL.t[[1,2,4,5][i]]:""})));
+// tapping a visa opens a small record card over the page: the story of that country so far, and what's left to earn
+function countrySheet(id,at){
+  document.querySelector(".pp-sheet")?.remove();const bk=document.querySelector(".pp-booklet");if(!bk)return;
+  const t=PROF.stamps[id],best=rungOf(t),gold=isGold(id),list=climbsOf(id),first=visitDates()[id];
+  const next=gold?null:best>=3?"Reach the top with at most one hint for gold and its postcard.":"Climb higher with it on another day: the top step earns gold and its postcard.";
+  const el=h("div",{class:"pp-sheet",role:"dialog","aria-label":C[id].name},
+    h("div",{class:"pp-sheet-h"},h("b",null,C[id].name),h("button",{type:"button",class:"pp-sheet-x","aria-label":"Close",onclick:()=>el.remove()},"×")),
+    h("div",{class:"pp-sheet-best"},pipsEl(best,t),h("span",null,gold?"Gold: you reached the top":`Best: step ${best} of 4 (${RUNG_PTS[best]})`)),
+    first?h("p",{class:"pp-sheet-first"},`First visa ${fmtVisa(first)} · No. ${dayNo(first)}`):null,
+    list.length>1||(list.length&&list[0].day!==first)?h("ul",{class:"pp-sheet-list"},list.map(c=>h("li",null,h("span",null,`No. ${dayNo(c.day)}`),pipsEl(rungOf(c.t),c.t),h("em",null,fmt(c.pts))))):null,
+    gold?h("button",{type:"button",class:"btn small pp-sheet-go",onclick:()=>openPostcard(id,at)},"Open its postcard"):h("p",{class:"pp-sheet-next"},next));
+  bk.append(el);}
 // a finished page gets a round seal: the region, COMPLETE, and the day the last visa went in. No points, just the mark.
 function sealSvg(name,day,ink,uid){
   const nm=name.toUpperCase(),fs=Math.min(10,100/(nm.length*.64)),[y,m,d]=(day||TODAY).split("-");
@@ -2261,7 +2404,7 @@ function passportPages(room=380,measure=null){
   const pages=[{cover:true,title:"",build:coverEl},{title:"Holder",build:()=>dataPage(ids,golds,cards,days)}];
   pages.push({title:"Your map",build:()=>{const cv=h("canvas",{class:"pp-map",role:"img","aria-label":`World map with ${ids.length} stamped countries`});
     const el=h("div",{class:"pp-pagebody"},h("h3",{class:"pp-h"},ids.length?"Places you've found":"Your map is empty"),cv,
-      tagLine(cards),h("p",{class:"pp-note"},"Each country is coloured by how high it climbed. Every country you name gets a visa stamp on its region's page; reach the top (one hint at most) for gold. Tap a country to find it on the globe."));
+      tagLine(cards),h("p",{class:"pp-note"},"Colour shows your best climb: green, blue, orange, gold. On visa pages the ink is the region; the bars are your best step."));
     requestAnimationFrame(()=>{const draw=()=>paperMap(cv,null,null);const ro=new ResizeObserver(()=>{if(cv.isConnected)draw();else ro.disconnect();});ro.observe(cv);draw();});return el;}});
   // each region page is measured on this screen; one that's too long carries on to the next page
   for(const pg of PP_PAGES){let rest=pg.ids,first=true;
@@ -2278,7 +2421,7 @@ renderPassport=function(page=0){
     pageEl.replaceChildren(...(p.cover?[p.build()]:[h("div",{class:"pp-pagehead"},h("span",null,"Rare Earth · Passport"),h("span",null,p.title)),p.build(),h("div",{class:"pp-pagefoot"},String(PP_PAGE))]));
     if(pages.length>9){dots.className="pp-count";dots.textContent=p.cover?"Cover":`${PP_PAGE} / ${pages.length-1}`;}else dots.replaceChildren(...pages.map((_,i)=>h("i",{class:i===PP_PAGE?"on":""})));prev.disabled=PP_PAGE===0;next.disabled=PP_PAGE===pages.length-1;next.textContent=p.cover?"Open ›":"Next ›";
     if(dir&&!reduceMotion&&pageEl.animate)pageEl.animate([{transform:`translateX(${dir*24}px)`,opacity:0},{transform:"translateX(0)",opacity:1}],{duration:260,easing:"cubic-bezier(.2,.7,.25,1)"});}
-  function go(i){if(i<0||i>=pages.length)return;const d=i>PP_PAGE?1:-1;PP_PAGE=i;sfx.lock();show(d);}
+  function go(i){if(i<0||i>=pages.length)return;document.querySelector(".pp-sheet")?.remove();const d=i>PP_PAGE?1:-1;PP_PAGE=i;sfx.lock();show(d);}
   pageEl.addEventListener("click",()=>{if(pages[PP_PAGE]&&pages[PP_PAGE].cover)go(1);});
   // swipe between pages on phones
   let sx=null;pageEl.addEventListener("pointerdown",e=>{sx=e.clientX});pageEl.addEventListener("pointerup",e=>{if(sx!=null&&Math.abs(e.clientX-sx)>50)go(PP_PAGE+(e.clientX<sx?1:-1));sx=null;});
@@ -2366,6 +2509,8 @@ function openPostcard(id,fromPage=0,focus=null){
   const turn=()=>{card.classList.toggle("flipped");sfx.lock();};
   card.addEventListener("click",turn);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();turn();}});
   passportShell(C[id].name,"Postcard",h("button",{class:"btn ghost small",onclick:()=>renderPassport(fromPage)},"Passport"),card,h("p",{class:"pp-note pc-tip"},"Tap the card to turn it over."));
+  // the globe turns to the country, the same as tapping any visa (it used to keep spinning)
+  GL.spin=false;GL.hl=id;GL.hlColor=COL.t[5];GL.hover=null;flyTo(id,900);
   if(focus&&keys.length>1)card.classList.add("flipped");
   // a long fact shrinks a little rather than spilling off the card
   function fit(){const fact=msg.querySelector(".pc-fact");if(!msg.isConnected||!fact)return;msg.style.removeProperty("--pc-fs");let fs=parseFloat(getComputedStyle(fact).fontSize);while(msg.scrollHeight>msg.clientHeight+1&&fs>10){fs-=.5;msg.style.setProperty("--pc-fs",fs+"px");}}
