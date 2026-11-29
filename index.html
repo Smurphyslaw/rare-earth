@@ -659,6 +659,11 @@ html,body{overflow-x:clip}
 .pp-stamp .pp-pips i{background:var(--line)}.pp-stamp .pp-pips i.on{background:var(--pc)}
 .pp-sheet-best{gap:12px}
 .pp-sheet-list .pp-pips i{width:12px;height:5px}
+/* archive rows line up (29 Nov): the same columns on every row, one button width, empty squares the same size as filled */
+.arch-row{grid-template-columns:minmax(0,1fr) auto 5.4ch 6.8rem}
+.arch-row>.btn,.arch-row>button{width:100%;justify-content:center;text-align:center}
+.arch-row .sqrow,.arch-row .arch-new{justify-self:end}
+.sqrow i{box-sizing:border-box}
 </style>
 </head>
 <body>
