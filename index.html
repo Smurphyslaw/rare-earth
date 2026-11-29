@@ -664,6 +664,22 @@ html,body{overflow-x:clip}
 .arch-row>.btn,.arch-row>button{width:100%;justify-content:center;text-align:center}
 .arch-row .sqrow,.arch-row .arch-new{justify-self:end}
 .sqrow i{box-sizing:border-box}
+
+/* phones: the play globe beside the question (29 Nov); a tap opens it big over the page */
+.play-top{display:flex;align-items:center;gap:12px}
+.play-head{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.play-head .row-between{flex-direction:column;align-items:flex-start;gap:8px}
+.play-head .eyebrow{white-space:nowrap}
+.play-head .prompt{font-size:clamp(22px,6.3vw,28px)}
+.play-globe{position:relative;flex:none;width:clamp(88px,26vw,112px);cursor:pointer}
+.play-globe>.stage[data-size],.globe-sheet .stage[data-size]{width:100%;height:auto;margin:0;overflow:visible}
+.play-globe>.stage .zoom{display:none}
+.globe-sheet{position:fixed;inset:0;z-index:50;background:rgba(4,9,22,.86);display:grid;place-items:center;padding:16px;animation:gs-in .2s ease-out}
+.globe-sheet-in{width:min(100%,62svh,440px);display:flex;flex-direction:column;gap:14px}
+.globe-sheet .stage .zoom{display:flex}
+.globe-cap{margin:0;text-align:center;font-size:14px;font-weight:700;color:var(--paper)}
+body.globe-open{overflow:hidden}
+@keyframes gs-in{from{opacity:0}}
 </style>
 </head>
 <body>
@@ -1206,7 +1222,8 @@ function drawFrame(t){
         ctx.beginPath();GL.path(GL.borders);ctx.strokeStyle=COL.edge;ctx.lineWidth=.8;ctx.stroke();
         // ocean and sea names in pale printed capitals, like a desk globe: oceans always, seas once zoomed in (29 Nov preview).
         // A label fades toward the edge of the globe; GL.seaHi brightens one sea (a hint that names a coast).
-        {const ctr=[-GL.rot[0],-GL.rot[1]];ctx.textAlign="center";ctx.textBaseline="middle";
+        // a globe the size of a thumbnail (the phone's play globe) shows no names at all
+        if(w>=150){const ctr=[-GL.rot[0],-GL.rot[1]];ctx.textAlign="center";ctx.textBaseline="middle";
           // which size each label fits at is worked out only when the view moves, then reused
           const vk=Math.round(GL.rot[0]*2)+","+Math.round(GL.rot[1]*2)+","+Math.round(GL.zoom*20)+","+Math.round(w)+","+(GL.seaHi||"");if(GL.waterKey!==vk){GL.waterKey=vk;GL.waterFit=new Map();}
           WATERS.forEach(([name,ll,key,big],wi)=>{if(!big&&GL.zoom<1.5)return;const d=d3.geoDistance(ll,ctr),fade=Math.max(0,Math.min(1,(Math.cos(d)-.3)/.45));if(!fade)return;
@@ -1231,7 +1248,7 @@ function drawFrame(t){
         // name the small lit-up countries (tiny islands and microstates) so nobody has to guess what a speck is
         // a label sits right of its dot, or left if the right would run off the globe; skipped if neither fits
         const inDisc=(x,y)=>Math.hypot(x-cx,y-cy)<LR-5,fitX=(p,tw,g)=>inDisc(p[0]+g+tw,p[1])&&inDisc(p[0]+g,p[1])?p[0]+g:inDisc(p[0]-g-tw,p[1])&&inDisc(p[0]-g,p[1])?p[0]-g-tw:null;
-        if(GL.labelIds&&GL.labelIds.length){const placed=[];ctx.font="800 11px Archivo, Arial, sans-serif";ctx.textBaseline="middle";ctx.textAlign="left";ctx.lineJoin="round";
+        if(w>=150&&GL.labelIds&&GL.labelIds.length){const placed=[];ctx.font="800 11px Archivo, Arial, sans-serif";ctx.textBaseline="middle";ctx.textAlign="left";ctx.lineJoin="round";
           for(const id of GL.labelIds){let px=null;
             if(DOTS[id]){if(!visible(DOTS[id]))continue;px=GL.proj(DOTS[id]);}
             else{const fs=GL.byId.get(id);if(!fs)continue;const b=GL.path.bounds({type:"FeatureCollection",features:fs});if(!isFinite(b[0][0])||Math.max(b[1][0]-b[0][0],b[1][1]-b[0][1])>22)continue;px=[(b[0][0]+b[1][0])/2,(b[0][1]+b[1][1])/2];}
@@ -1349,7 +1366,7 @@ const answers=()=>S.practice?S.prac:S.daily.answers;
 const scoreOf=(set,A=answers())=>set.reduce((s,pid)=>s+(A[pid]?.pts||0),0);
 const app=$("app");
 let tourTimer=0,cdTimer=0;
-function setScreen(name,...nodes){document.body.classList.remove("typing");S.screen=name;S.epoch++;GL.zoomTo=1;GL.autoSpin=false;stopTimer();clearInterval(tourTimer);clearInterval(cdTimer);S.boardEl=null;$("tip").hidden=true;
+function setScreen(name,...nodes){document.body.classList.remove("typing");{const st=$("stage");if(st.parentElement!==app.parentElement)$("stage-hint").before(st);document.querySelector(".globe-sheet")?.remove();document.body.classList.remove("globe-open");}S.screen=name;S.epoch++;GL.zoomTo=1;GL.autoSpin=false;stopTimer();clearInterval(tourTimer);clearInterval(cdTimer);S.boardEl=null;$("tip").hidden=true;
   GL.pins=[];GL.hl=null;GL.hover=null;GL.info=null;GL.onPick=null;delete $("stage").dataset.pp;GL.labelIds=null;GL.seaHi=null;app.replaceChildren(...nodes);renderHud();window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));}
 function renderHud(){
   $("hud-day").textContent=S.archive?`No. ${S.archive}`:S.practice?"Practice round":`No. ${PNUM}`;
@@ -1711,6 +1728,8 @@ function layoutRail(wrap,fills){
 }
 const setFill=(wrap,i,f)=>{const p=wrap.fills&&wrap.fills[i];if(p)p.style.strokeDasharray=(f>0?f:.001)+" 1.1";};
 addEventListener("resize",()=>document.querySelectorAll(".ladder-wrap").forEach(w=>layoutRail(w)));
+// a window widened past phone size mid-question: the globe goes back to its own column
+addEventListener("resize",()=>{const st=$("stage");if(innerWidth>520&&st.closest(".play-globe,.globe-sheet")){document.querySelector(".globe-sheet")?.remove();document.body.classList.remove("globe-open");$("stage-hint").before(st);}});
 if(document.fonts)document.fonts.ready.then(()=>document.querySelectorAll(".ladder-wrap").forEach(w=>layoutRail(w)));
 const snug=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function markRung(rung){rung.querySelector(".badge").classList.add("ink-press");rung.querySelector(".number").classList.add("ink-press");}
@@ -1763,8 +1782,20 @@ renderPlay=function(){
     if(hintsUsed>=1){GL.spin=false;if(nudge&&nudge.sea)GL.seaHi=nudge.sea;const c=GL.cent[target];if(fly&&c&&hintsUsed===1)camera(c,1000,Math.min(MAXZ(),1.8));}
     if(hintsUsed>=2){GL.colorOf=x=>shortlist.includes(x)?COL.paper:null;GL.labelIds=shortlist.slice();
       GL.info=x=>shortlist.includes(x)?{text:"Tap to pick"}:null;
-      GL.onPick=x=>{if(!shortlist.includes(x))return false;pick(x);return true;};
+      GL.onPick=x=>{if(PHONE&&!sheet.isConnected)return true;if(!shortlist.includes(x))return false;pick(x);return true;};
       if(fly)camera(centerOf(shortlist),900,zoomForSet(shortlist));}}
+  // phones (owner, 29 Nov): the globe sits beside the question instead of being hidden. A tap opens it big over the page;
+  // with the second hint, tapping a lit country there picks it and closes the big view
+  const PHONE=innerWidth<=520,globeSlot=h("div",{class:"play-globe"});
+  const growBtn=h("button",{type:"button",class:"btn wide globe-done",onclick:()=>growGlobe(false)},"Back to the question");
+  const sheet=h("div",{class:"globe-sheet",role:"dialog","aria-label":"Globe",onclick:e=>{if(e.target===sheet)growGlobe(false);}},h("div",{class:"globe-sheet-in"},h("p",{class:"globe-cap"}),growBtn));
+  // any tap on the small globe (not a drag) opens the big one; picking only happens there
+  const smallPick=()=>true;let gx=null;
+  globeSlot.addEventListener("pointerdown",e=>{gx=[e.clientX,e.clientY];});
+  globeSlot.addEventListener("pointerup",e=>{if(gx&&!sheet.isConnected&&Math.hypot(e.clientX-gx[0],e.clientY-gx[1])<8)growGlobe(true);gx=null;});
+  function growGlobe(on){const st=$("stage"),open=sheet.isConnected;if(on===open)return;
+    if(on){sheet.querySelector(".globe-cap").textContent=hintsUsed>=2?"Tap a lit country to pick it.":"Drag to spin. Pinch to zoom.";document.body.append(sheet);sheet.firstChild.prepend(st);document.body.classList.add("globe-open");if(hintsUsed<2)GL.onPick=null;}
+    else{globeSlot.prepend(st);sheet.remove();document.body.classList.remove("globe-open");if(hintsUsed<2)GL.onPick=smallPick;}}
   let hintsUsed=S.practice?0:((S.daily.hints||{})[q.id]||0);
   const hintBtn=h("button",{type:"button",class:"btn ghost small",id:"hint",onclick:()=>{if(hintsUsed>=PLAN.length)return;hintsUsed++;
     if(!S.practice){(S.daily.hints??={})[q.id]=hintsUsed;saveLocal();}sfx.lock();drawHints();globeHints(true);if(!TOUCH)input.focus({preventScroll:true});}});
@@ -1780,7 +1811,7 @@ renderPlay=function(){
   const drawSugg=()=>{list.replaceChildren(...sugg.map((s,i)=>h("li",null,h("button",{type:"button",role:"option","aria-selected":String(i===hl),onmousedown:e=>e.preventDefault(),onclick:()=>pick(s.id)},h("span",null,C[s.id].name),s.via?h("small",null,s.via):null))));list.hidden=!sugg.length;const on=list.querySelector("[aria-selected=true]");if(on&&hl)on.scrollIntoView({block:"nearest"});else list.scrollTop=0;};
   const lockBtn=h("button",{type:"button",class:"btn lock-btn",disabled:true,onclick:()=>lockIn()},"Lock in");
   const passBtn=h("button",{type:"button",class:"btn ghost small pass-btn",onclick:()=>submit(null,false)},"Pass");
-  const pick=id=>{input.value=C[id].name;sugg=[];drawSugg();err.textContent="";lockBtn.disabled=false;lockBtn.classList.add("ready");if(!TOUCH)input.focus({preventScroll:true});};
+  const pick=id=>{if(PHONE)growGlobe(false);input.value=C[id].name;sugg=[];drawSugg();err.textContent="";lockBtn.disabled=false;lockBtn.classList.add("ready");if(!TOUCH)input.focus({preventScroll:true});};
   const lockIn=()=>{if(norm(input.value)==="murph"){murphTip(q,err,input);sugg=[];drawSugg();return;}const exact=LOOKUP.get(norm(input.value));
     if(exact)submit(exact);else if(sugg.length&&norm(input.value).length>=2)pick(sugg[hl].id);
     else if(input.value.trim())err.textContent=territoryNote(input.value)||"That doesn't match a country. Check the spelling or pick one from the list.";};
@@ -1793,8 +1824,8 @@ renderPlay=function(){
   });
   const wrap=ladderList(q);
   setScreen("play",h("div",{class:"card enter"},
-    h("div",{class:"row-between"},h("span",{class:"eyebrow"},`${modeTag()}Question ${S.i+1} of ${S.set.length} · ${q.clues.length} steps`),pips(S.set,S.i)),
-    h("h2",{class:"prompt"},"Name a country that…"),
+    ...(()=>{const top=h("div",{class:"row-between"},h("span",{class:"eyebrow"},`${modeTag()}Question ${S.i+1} of ${S.set.length}`+(PHONE?"":` · ${q.clues.length} steps`)),pips(S.set,S.i)),pr=h("h2",{class:"prompt"},"Name a country that…");
+      return PHONE?[h("div",{class:"play-top"},h("div",{class:"play-head"},top,pr),globeSlot)]:[top,pr];})(),
     wrap,
     h("div",{class:"timer"},track,secs),
     h("div",{class:"answer-row"},h("div",{class:"field"},input,list),lockBtn),err,
@@ -1802,6 +1833,7 @@ renderPlay=function(){
     hintList,hintMax));
   layoutRail(wrap);
   setStage("play",false);GL.dim=1;GL.spin=true;GL.speed=.014;GL.colorOf=()=>null;
+  if(PHONE){globeSlot.append($("stage"));GL.onPick=smallPick;}
   if(hintsUsed)globeHints(true);
   if(!TOUCH)input.focus({preventScroll:true});
   input.addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement!==input)document.body.classList.remove("typing")},150));
@@ -2429,7 +2461,9 @@ renderPassport=function(page=0){
   function go(i){if(i<0||i>=pages.length)return;document.querySelector(".pp-sheet")?.remove();const d=i>PP_PAGE?1:-1;PP_PAGE=i;sfx.lock();show(d);}
   pageEl.addEventListener("click",()=>{if(pages[PP_PAGE]&&pages[PP_PAGE].cover)go(1);});
   // swipe between pages on phones
-  let sx=null;pageEl.addEventListener("pointerdown",e=>{sx=e.clientX});pageEl.addEventListener("pointerup",e=>{if(sx!=null&&Math.abs(e.clientX-sx)>50)go(PP_PAGE+(e.clientX<sx?1:-1));sx=null;});
+  // only a clearly sideways swipe turns the page; a scroll that drifts sideways does not
+  let sx=null,sy=0;pageEl.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY});pageEl.addEventListener("pointercancel",()=>{sx=null});
+  pageEl.addEventListener("pointerup",e=>{const dx=sx==null?0:e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>2*Math.abs(dy))go(PP_PAGE+(dx<0?1:-1));});
   passportShell("Your passport","Rare Earth",h("button",{class:"btn ghost small",onclick:ppBack},PP_RETURN?"Back":"Close"),booklet,h("div",{class:"pp-nav"},prev,dots,next));
   // measure the page body's real height on this screen, then pack the visa pages to fit it
   ppDefs();const probe=h("div",{class:"pp-pagebody"});pageEl.replaceChildren(h("div",{class:"pp-pagehead"},h("span",null,"Rare Earth · Passport"),h("span",null,"Visas")),probe,h("div",{class:"pp-pagefoot"},"1"));
@@ -2439,9 +2473,10 @@ renderPassport=function(page=0){
   if(typeof page==="string"){const i=pages.findIndex(p=>p.region===page);page=i>0?i:0;}
   PP_PAGE=Math.max(0,Math.min(pages.length-1,page));
   show(0);
-  // repack when the window changes size or the fonts finish loading, so a page never spills
-  const bk=document.querySelector(".pp-booklet");let w0=bk&&bk.clientWidth,h0=window.innerHeight,tm=0;
-  const again=()=>{if(S.screen!=="passport"||!pageEl.isConnected)return;const b=document.querySelector(".pp-booklet");if(!b||(b.clientWidth===w0&&window.innerHeight===h0))return;renderPassport(PP_PAGE);};
+  // repack when the page gets wider or narrower, or the fonts finish loading, so a page never spills.
+  // Height is ignored: on phones the address bar shows and hides while scrolling, and repacking then jumped the page to the top (owner, 29 Nov)
+  const bk=document.querySelector(".pp-booklet");let w0=bk&&bk.clientWidth,tm=0;
+  const again=()=>{if(S.screen!=="passport"||!pageEl.isConnected)return;const b=document.querySelector(".pp-booklet");if(!b||b.clientWidth===w0)return;const y=window.scrollY;renderPassport(PP_PAGE);window.scrollTo(0,y);requestAnimationFrame(()=>window.scrollTo(0,y));};
   if(!renderPassport.wired){renderPassport.wired=true;window.addEventListener("resize",()=>{clearTimeout(tm);tm=setTimeout(()=>{const fn=renderPassport.again;if(fn)fn();},200);});}
   renderPassport.again=again;
   if(document.fonts&&document.fonts.status!=="loaded")document.fonts.ready.then(()=>{if(S.screen==="passport"&&pageEl.isConnected)renderPassport(PP_PAGE);});
