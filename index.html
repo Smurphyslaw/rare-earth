@@ -680,6 +680,15 @@ html,body{overflow-x:clip}
 .globe-cap{margin:0;text-align:center;font-size:14px;font-weight:700;color:var(--paper)}
 body.globe-open{overflow:hidden}
 @keyframes gs-in{from{opacity:0}}
+
+/* visa record: every day, newest first; about five rows show, the rest scroll (29 Nov) */
+.pp-sheet-days{display:flex;flex-direction:column;gap:5px;border-top:1px solid var(--pp-rule);padding-top:8px}
+.pp-sheet-days>small{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--pp-muted)}
+.pp-sheet-days .pp-sheet-list{max-height:calc(5.5 * 22px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+.pp-sheet-days .pp-sheet-list li{grid-template-columns:minmax(0,1fr) auto 3.6em;min-height:18px}
+.pp-sheet-days .pp-sheet-list li>span:first-child{white-space:nowrap;color:var(--pp-muted)}
+.pp-sheet-days .pp-sheet-list li>span:first-child b{color:var(--pp-ink);margin-right:2px}
+.pp-sheet-days .pp-sheet-list{scrollbar-width:thin;scrollbar-color:rgba(21,40,73,.35) transparent}
 </style>
 </head>
 <body>
@@ -2261,6 +2270,15 @@ function paperMap(cv,ids,fitIds){
   ctx.fillStyle=COL.ocean;ctx.fillRect(0,0,w,hh);
   GL.feats.forEach(f=>{const id=f.properties.r,t=id?PROF.stamps[id]:undefined,inSet=!ids||ids.includes(id);ctx.beginPath();path(f);ctx.fillStyle=t!=null&&inSet?COL.t[t]:inSet?COL.land:rgba(COL.land,.35);ctx.fill();});
   ctx.beginPath();path(GL.borders);ctx.strokeStyle=COL.edge;ctx.lineWidth=.6;ctx.stroke();
+  // the country under the pointer on either map (this one or the globe) gets an ink outline and its name (owner, 29 Nov)
+  const hl=cv._hl&&(!ids||ids.includes(cv._hl))?cv._hl:null;
+  if(hl){const fs=GL.byId.get(hl)||[],fc={type:"FeatureCollection",features:fs};let [[x0,y0],[x1,y1]]=fs.length?path.bounds(fc):[[0,0],[0,0]];
+    const ll=DOTS[hl],tiny=!fs.length||Math.max(x1-x0,y1-y0)<8;let cx=(x0+x1)/2,cy=(y0+y1)/2;if(ll&&tiny){const p=proj(ll);if(p){cx=p[0];cy=p[1];}}
+    ctx.lineJoin="round";if(fs.length){ctx.beginPath();path(fc);ctx.strokeStyle="#152849";ctx.lineWidth=1.8;ctx.stroke();}
+    if(tiny){ctx.beginPath();ctx.arc(cx,cy,6,0,Math.PI*2);ctx.strokeStyle="#152849";ctx.lineWidth=1.6;ctx.stroke();y0=cy-6;}
+    ctx.font="800 11px Archivo, Arial, sans-serif";ctx.textAlign="center";ctx.textBaseline="bottom";const nm=C[hl].name,tw=ctx.measureText(nm).width;
+    const tx=Math.max(6+tw/2,Math.min(w-6-tw/2,cx));let ty=y0-4;if(ty<16)ty=Math.min(hh-4,Math.max(y1,cy+6)+16);
+    ctx.lineWidth=3;ctx.strokeStyle="#F2ECDF";ctx.strokeText(nm,tx,ty);ctx.fillStyle="#152849";ctx.fillText(nm,tx,ty);}
   cv._proj=proj;if(!cv._wired){cv._wired=true;
     const at=e=>{const r=cv.getBoundingClientRect(),ll=cv._proj&&cv._proj.invert([e.clientX-r.left,e.clientY-r.top]);if(!ll)return null;const f=GL.feats.find(f=>f.properties.r&&d3.geoContains(f,ll));return f?f.properties.r:null;};
     cv.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;const id=at(e);GL.hover=id;cv.style.cursor=id?"pointer":"";cv.title=id?C[id].name:"";});
@@ -2311,7 +2329,8 @@ const dayNo=day=>{const [y,m,d]=day.split("-").map(Number);return Math.round((Da
 // when each country was first named: recorded from now on, and found in old day saves for earlier ones
 function visitDates(){const out={};for(const [id,d] of Object.entries(PROF.seen||{}))if(isDay(d))out[id]=d;
   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith("rare-earth:v2:"))continue;const day=k.slice(14);if(!isDay(day))continue;
-    try{const v=JSON.parse(localStorage.getItem(k));for(const a of Object.values(v.answers||{}))if(a&&a.c&&a.k>=0&&(!out[a.c]||day<out[a.c]))out[a.c]=day;}catch(e){}}
+    // archive replays are saved by day too, but they never earn stamps, so they stay out of a country's record
+    try{const v=JSON.parse(localStorage.getItem(k));if(v.archive)continue;for(const a of Object.values(v.answers||{}))if(a&&a.c&&a.k>=0&&(!out[a.c]||day<out[a.c]))out[a.c]=day;}catch(e){}}
   return out;}
 const ppEsc=t=>String(t).split("&").join("&amp;").split("<").join("&lt;");
 function ppDefs(){if(document.getElementById("pp-defs"))return;const d=document.createElementNS("http://www.w3.org/2000/svg","svg");d.id="pp-defs";d.setAttribute("width","0");d.setAttribute("height","0");d.setAttribute("aria-hidden","true");d.style.position="absolute";
@@ -2400,7 +2419,8 @@ function countrySheet(id,at){
     h("div",{class:"pp-sheet-h"},h("b",null,C[id].name),h("button",{type:"button",class:"pp-sheet-x","aria-label":"Close",onclick:()=>el.remove()},"×")),
     h("div",{class:"pp-sheet-best"},pipsEl(best,t),h("span",null,gold?"Gold: you reached the top":`Best: step ${best} of 4 (${RUNG_PTS[best]})`)),
     first?h("p",{class:"pp-sheet-first"},`First visa ${fmtVisa(first)} · No. ${dayNo(first)}`):null,
-    list.length>1||(list.length&&list[0].day!==first)?h("ul",{class:"pp-sheet-list"},list.map(c=>h("li",null,h("span",null,`No. ${dayNo(c.day)}`),pipsEl(rungOf(c.t),c.t),h("em",null,fmt(c.pts))))):null,
+    list.length>1||(list.length&&list[0].day!==first)?h("div",{class:"pp-sheet-days"},h("small",null,`Every day you named it · ${list.length}`),
+      h("ul",{class:"pp-sheet-list"},list.slice().reverse().map(c=>{const [,m,d]=c.day.split("-");return h("li",null,h("span",null,h("b",null,`No. ${dayNo(c.day)}`),` ${+d} ${MON[+m-1].charAt(0)+MON[+m-1].slice(1).toLowerCase()}`),pipsEl(rungOf(c.t),c.t),h("em",null,fmt(c.pts)));}))):null,
     gold?h("button",{type:"button",class:"btn small pp-sheet-go",onclick:()=>openPostcard(id,at)},"Open its postcard"):h("p",{class:"pp-sheet-next"},next));
   bk.append(el);}
 // a finished page gets a round seal: the region, COMPLETE, and the day the last visa went in. No points, just the mark.
@@ -2442,7 +2462,8 @@ function passportPages(room=380,measure=null){
   pages.push({title:"Your map",build:()=>{const cv=h("canvas",{class:"pp-map",role:"img","aria-label":`World map with ${ids.length} stamped countries`});
     const el=h("div",{class:"pp-pagebody"},h("h3",{class:"pp-h"},ids.length?"Places you've found":"Your map is empty"),cv,
       tagLine(cards),h("p",{class:"pp-note"},"Colour shows your best climb: green, blue, orange, gold. On visa pages the ink is the region; the bars are your best step."));
-    requestAnimationFrame(()=>{const draw=()=>paperMap(cv,null,null);const ro=new ResizeObserver(()=>{if(cv.isConnected)draw();else ro.disconnect();});ro.observe(cv);draw();});return el;}});
+    requestAnimationFrame(()=>{const draw=()=>paperMap(cv,null,null);
+      const watch=()=>{if(!cv.isConnected)return;if((GL.hover||null)!==(cv._hl||null)){cv._hl=GL.hover||null;draw();}requestAnimationFrame(watch);};requestAnimationFrame(watch);const ro=new ResizeObserver(()=>{if(cv.isConnected)draw();else ro.disconnect();});ro.observe(cv);draw();});return el;}});
   // each region page is measured on this screen; one that's too long carries on to the next page
   for(const pg of PP_PAGES){let rest=pg.ids,first=true;
     while(rest.length){let n=rest.length;if(measure)while(n>3&&measure(visaSet(pg,rest.slice(0,n),!first,days,0,n===rest.length))>room)n-=3;
